@@ -1,0 +1,253 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=10mm,right=38mm,top=18mm,bottom=18mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+	%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\question[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+	%	\par
+	\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+%\usepackage[]{soul}
+\newcommand{\zd}[1]{{\sffamily{\textbf{{#1}}}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$6$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+	%	\vspace*{-2em}
+	\setcounter{part}{1}
+	\part{维护社会秩序}
+	\setcounter{section}{5}
+	\sectionques{提升法治素养}
+	\subsection{树立法治观念}
+	\begin{qsbox}[1]{法律的含义}
+		法律是一种\zd{社会规则}和\zd{行为规范}，是评价人们的行为是否\zd{合法有效}的\zd{准绳}。
+	\end{qsbox}
+	\begin{qsbox}[1]{法律的要求}
+		我们必须在\zd{法律范围内}活动，以法律为\zd{行为准则}，依照法律\zd{行使权利、履行义务}，\zd{树立法治观念，学会依法办事}。
+	\end{qsbox}
+	\begin{qsbox}[1]{什么是法治观念}
+		法治观念体现为人们对法律发自\zd{内心}的\zd{认可}、\zd{崇尚}、\zd{遵守}和\zd{服从}。
+	\end{qsbox}
+	\begin{qsbox}[1]{为何要树立法治观念}
+		\addans 法治是\zd{促进社会进步、维护社会秩序、捍卫国家尊严、实现人民权利与自由}的重要保障。
+		\addans 法律的权威源自人民的\zd{内心拥护和真诚信仰}。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何树立法治观念？}
+		\addans \zd{敬畏和信仰}法律。坚持\zd{宪法法律}至上。
+		\addans 积极主动地\zd{学习}法律。
+		\addans 树立\zd{守法光荣}、\zd{违法可耻}的观念。
+	\end{qsbox}
+	\subsection{学会依法办事}
+	\begin{qsbox}[3]{如何依法办事}
+		\addans 自觉\zd{守}法
+		\addans 遇事\zd{找}法
+		\addans \zd{解决}问题靠法
+	\end{qsbox}
+	\begin{qsbox}[1]{如何做守法公民？}
+		\addans 树立\zd{法治观念}，提高\zd{依法办事}能力，养成\zd{尊}法\zd{学}法\zd{守}法\zd{用}法的习惯。
+		\addans 成长为\zd{社会主义法治}的忠实\zd{崇尚}者、自觉\zd{遵守}者、坚定\zd{捍卫}者。
+	\end{qsbox}
+	\begin{qsbox}[2]{诉讼的分类}
+		\addans \zd{民事}诉讼(民告民)
+		\addans \zd{行政}诉讼(民告官)
+		\addans \zd{刑事}诉讼(分为刑事\zd{自诉和}刑事\zd{公诉})
+		
+		\textbf{注：}第一、二点的括号内容不作为严格标准。
+	\end{qsbox}
+	\immediate\closeout\qss
+	%	\definecolor{Red}{rgb}{1,0,0}
+	\footnote{\textbf{斜体}内容\textbf{做了解}即可。}
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=10mm,right=38mm,top=18mm,bottom=18mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+	%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newcommand{\viewq}[2][观点]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：}#2}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\viewq[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+	%	\par
+	\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+%\usepackage[]{soul}
+\newcommand{\zd}[1]{{\sffamily{\textbf{{#1}}}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$17$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+	%	\vspace*{-2em}
+	
+	\setcounter{part}{3}
+	\part{维护国家利益}
+	
+	
+	\setcounter{section}{11}
+	\sectionques{树立总体国家安全观}
+	
+	
+	\subsection{认识国家安全}
+	
+	\begin{view}{\zd{国家安全教育日：4月15日}。}\end{view}
+	
+	\begin{view}{\zd{和平与发展}是\zd{时代}的主题。}\end{view}
+	
+	\begin{qsbox}[1]{国家安全的含义}
+		国家安全是\zd{国家政权、主权、统一和领土完整、人民福祉、经济社会可持续发展}和国家其他重大利益相对处于\zd{没有危险}和\zd{不受内外威胁}的状态，以及保障\zd{持续安全}状态的能力。
+	\end{qsbox}
+	
+	\begin{qsbox}[1]{国家安全的重要性}
+		\addans 国家安全是\zd{国家生存与发展}的重要保障，是\zd{民族复兴}的根基。是实现\zd{国家利益}的\zd{根本}保障。
+		\addans 国家安全是\zd{人民幸福安康}的前提。\textit{（国泰民安是人民群众\zd{最基本、最普遍}的愿望，维护国家安全是全国各族人民的\zd{根本利益}所在。）}
+	\end{qsbox}
+	
+	\begin{qsbox}[1]{总体国家安全观的内涵与包括内容}
+		总体国家安全观关键在\zd{“总体”}，突出的是\zd{“大安全”}理念，涵盖\zd{a政治、b军事、c国土、d经济、e金融、f文化、g社会、h科技、i网络、j粮
+		食、k生态、l资源、m核、n海外利益、o太空、p深海、q极地、r生物、s人工智能、t数据}等诸多领域，而且将随着社会发展不断\zd{动态调整}。\footnote{二十个名词不需要背，但要了解。}
+	\end{qsbox}
+	
+	\begin{qsbox}[2]{要坚持总体国家安全观的原因}
+		\addans 进入新时代，国家安全的\zd{内涵和外延}比历史上任何时候都要\zd{丰富}，
+		\addans \zd{时空}领域比历史上任何时候都要\zd{宽广}，
+		\addans \zd{因素}比历史上任何时候都要\zd{复杂}。
+		\addans 我们必须\zd{坚持}总体国家安全观。
+	\end{qsbox}
+	
+	\begin{qsbox}[3]{如何贯彻总体国家安全观？}
+		\noindent 要坚持\addansno 以\zd{人民}安全为\zd{宗旨}
+		\addans 以\zd{政治}安全为\zd{根本}、
+		\addans 以\zd{经济}安全为\zd{基础}、
+		\addans 以\zd{军事科技文化社会}安全为\zd{保障}、
+		\addans 以\zd{促进国际}安全为\zd{依托}，
+		\\\textbf{统筹}\zd{发展和安全}，
+		\addans 统筹\zd{外部}安全和\zd{内部}安全、
+		\addans \zd{国土}安全和\zd{国民}安全、
+		\addans \zd{传统}安全和非传统安全、
+		\addans \zd{自身}安全和\zd{共同}安全，
+		\addans 统筹\zd{维护}和\zd{塑造}国家安全，以\zd{新安全格局}保障\zd{新发展格局}。
+		\footnote{划分仅供参考，可以当一段话背。}
+	\end{qsbox}
+	
+	\vspace{0.3cm}
+%	本课关键词较多，默出来细节容易有问题，多加注意。
+\end{document}

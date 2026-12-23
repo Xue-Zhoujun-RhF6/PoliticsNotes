@@ -1,0 +1,265 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=10mm,right=38mm,top=18mm,bottom=18mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+	%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\question[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+	%	\par
+	\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+%\usepackage[]{soul}
+\newcommand{\zd}[1]{{\sffamily{\textbf{{#1}}}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$13$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+	%	\vspace*{-2em}
+	\setcounter{part}{2}
+	\part{勇担社会责任}
+	\setcounter{section}{7}
+	\sectionques{维护公平正义}
+	\subsection{坚守公平}
+	\begin{qsbox}[1]{公平的内涵}
+		\addans 通常指人们基于一定\zd{标准}或\zd{原则}，处理事情\zd{合情合理、不偏不倚}。
+		\addans \zd{意味}着每个人\zd{都}拥有\zd{同等}的\zd{发展机会和条件}，都要按照规则办事。
+	\end{qsbox}
+	\begin{qsbox}[2]{公平的意义/价值/重要性}
+		\addans 是个人\zd{生存和发展}的重要保障。\textit{（公平能保证个人
+		的合法权益，使个人获得实实在在的发展机会和成长条
+		件，而且能让人感到被尊重，感受生活的美好，激发工作
+		热情和积极性。）}
+		\addans 是\zd{社会稳定和进步}的重要基础。\textit{（公平有利于协调
+		社会各方面的利益关系，减少社会冲突，化解社会矛盾，
+		保障社会长治久安；有利于营造良好的竞争环境，激励人
+		们通过奋斗创造社会财富，推动社会持续健康发展。）}
+	\end{qsbox}
+	\begin{qsbox}[2]{如何维护公平}
+		\addans 实现公平，离不开每个人的\zd{积极参与和不懈努力}。
+		\addans 每个人努力\zd{追求公平、捍卫公平}。
+		\addans 充分发挥\zd{规则}的\zd{保障}作用。
+	\end{qsbox}
+	\begin{qsbox}[1]{如何努力追求公平、捍卫公平}
+		\addans 面对利益冲突，我们要站在公平的\zd{立场}，学会\zd{担当}，
+		以公平之心\zd{为人处世}。
+		\addans 遇到不公平的现象时，我们要坚守
+		\zd{原则}立场，敢于对不公平\zd{说“不”}，采用\zd{合理合法}的方式，
+		谋求\zd{最大限度的公平}，努力营造\zd{公平的环境}。
+	\end{qsbox}
+	\begin{view}{公平不是绝对的，是\zd{相对}的，受各种\zd{主客观}条件的制约。}\end{view}
+	
+	\subsection{守护正义}
+	\begin{qsbox}[2]{正义的价值}
+		\addans 正义是\zd{社会文明的尺度}，是\zd{人类良知的“声音”}，有利于\zd{促进社会进步}、\zd{维护公共利益}。
+		\addans \zd{保障}人们\zd{有尊严地生活}。
+		\addans 营造\zd{风清气正}的\zd{社会风尚}。
+	\end{qsbox}
+	\begin{qsbox}[2]{正义的要求}
+		\addans \textbf{个人：}要求\zd{保障}每个人的\zd{合法权益}，对\zd{弱者}给予必要的\zd{扶助}。
+		\addans \textbf{社会：}要求人们\zd{明辨是非}、\zd{爱憎分明}、\zd{惩恶扬善}，使受害者得到\zd{救济}、违法者受到\zd{惩罚}，\zd{弘扬社会正气}；要求人们\zd{顾全大局}、\zd{办事公道}、\zd{无私无畏}。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何守护正义}
+		\addans 需要\zd{勇气与智慧}。一方面要\zd{敢于斗争}，另一方面要\zd{讲究策略}，做到\zd{见义智为}。
+		\addans 需要\zd{维护司法公正}。\zd{公正司法}是捍卫正义的\zd{最后一道防线}。\textit{（司法公正对社会公正具有重要引领作用，司法不公对社会公正具有致命破坏作用。法律是维护和实现正义的基本途径。我国司法机关坚持以事实为根据，以法律为准绳，确保司法过程和结果合法、公正，努力让人民群众在每一个司法案件中感受到公平正义。）}
+		\addans 需要\zd{维护国际正义}。
+	\end{qsbox}
+	\begin{view}{司法机关包含\zd{人民法院}（审判机关）和\zd{人民检察院}（法律监督机关）}
+	\end{view}
+	\immediate\closeout\qss
+	%	\definecolor{Red}{rgb}{1,0,0}
+	
+	\vspace{0.3cm}
+	斜体字作了解。
+\end{document}

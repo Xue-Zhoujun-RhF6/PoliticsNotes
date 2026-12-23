@@ -1,0 +1,258 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=10mm,right=38mm,top=18mm,bottom=18mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\question[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+%	\par
+	\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+%\usepackage[]{soul}
+\newcommand{\zd}[1]{{\sffamily{\textbf{{#1}}}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$4$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+%	\vspace*{-2em}
+	\setcounter{part}{1}
+	\part{维护社会秩序}
+	\setcounter{section}{3}
+	\sectionques{遵守社会规则}
+	\subsection{维护秩序靠规则}
+	\begin{qsbox}[2]{社会秩序的含义、分类、重要性}
+		\noindent\textbf{含义：}是社会生活\zd{有条不紊、井然有序}的状态。（了解）\\
+		\noindent\textbf{分类：}\zd{交通}秩序、\zd{生产}秩序、\zd{公共场所}秩序……\\
+		\noindent\textbf{重要性：}
+		\addansno 社会生活\zd{需要}秩序。
+		\addans 社会秩序是社会正常\zd{运行}、人民\zd{安居乐业}的重要\zd{保障}。
+	\end{qsbox}
+	\begin{qsbox}[2]{社会规则的含义、分类、作用}
+		\noindent\textbf{含义：}是人们为了维护良好的社会\zd{环境}，在逐渐达成\zd{默契和共识}的基础上形成的。（了解）\\
+		\textbf{分类：}\zd{道德、纪律、法律}……\\
+		\textbf{作用：}
+		\addansno 规范社会\zd{行为}
+		\addans 调节社会\zd{关系}
+		\addans 维护社会\zd{秩序}
+	\end{qsbox}
+	\begin{qsbox}[2]{社会规则与社会秩序的\textbf{关系}}
+		\addans 社会秩序离不开社会规则的\zd{维系}。
+		\addans 社会规则\zd{保障}社会秩序的实现。
+	\end{qsbox}
+	\begin{qsbox}[2]{社会规则如何保障社会秩序的实现}
+		\addans 社会规则明确告诉我们应该怎样处理与\zd{他人、社会}的关系，如何\zd{行使权利、承担责任}，从而使大家可以\zd{各安其位、各尽其责、各得其所}。
+		\addans 不遵守社会规则，就会受到\zd{道德}的谴责，甚至会受到\zd{纪律}的处罚、\zd{法律}的制裁。
+	\end{qsbox}
+	
+	\subsection{遵守规则}
+	
+	\begin{qsbox}[2]{如何遵守规则}
+		\addans 需要增强规则意识。
+		\addans 需要他律与自律。自律与他律相互补充，有助于我们养成良好行为习惯，更好地遵守社会规则。
+		\addans 需要坚定地维护规则。
+		\addans 需要积极完善规则。规则不是一成不变
+		的。随着社会的发展，一些原来没有的规则，需要制定；
+		一些原有的规则失去存在的合理性，需要废除；一些原有
+		的规则不能完全适应社会生活的变化，需要调整和改进。
+		我们要关心和参与规则的改进、完善，积极建言献策，使
+		之更加符合社会发展的需求。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何坚定地维护规则}
+		\addans 从自己坐骑，自觉将规则作为自己的行动准绳，将规则内化于心、外化于行。
+		\addans 用恰当的方法，提醒、劝导、帮助他人遵守规则，营造遵规守纪、崇德守法的良好氛围。
+	\end{qsbox}
+	\immediate\closeout\qss
+%	\footnote{本次编辑进行了\zd{结构化}的整理，\zd{内容}一致，但问题之间进行了\zd{关联}。}
+\end{document}

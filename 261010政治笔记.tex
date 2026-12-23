@@ -1,0 +1,265 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=10mm,right=38mm,top=18mm,bottom=18mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+	%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\question[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+	%	\par
+	\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+%\usepackage[]{soul}
+\newcommand{\zd}[1]{{\sffamily{\textbf{{#1}}}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$6$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+	%	\vspace*{-2em}
+	\setcounter{part}{1}
+	\part{维护社会秩序}
+	\setcounter{section}{4}
+	\sectionques{社会生活讲道德}
+	\begin{view}{道德是社会关系的基石，是人际和谐的基础。}
+	\end{view}
+	\subsection{文明有礼}
+	\begin{qsbox}[2]{文明有礼的意义/为什么}
+		\noindent\textbf{总结：}\addansno 文明有礼是\zd{调整和规范人际关系的行为准则}，直接体现一个人的\zd{基本素质}，也事关\zd{社会风尚、国家形象}。（\textbf{文明有礼的定义}）
+		
+		\noindent\textbf{具体：}\addansno \textbf{对个人：}是一个人\zd{立身处世的前提}。
+		\addans \textbf{对社会：}促进社会\zd{和谐发展}。
+		\addans \textbf{对国家：}塑造良好\zd{国家形象}。
+	\end{qsbox}
+	\begin{qsbox}[2]{文明有礼的要求/做法/如何}
+		\noindent\textbf{总结：}\addansno 增强文明有礼\zd{意识}，讲文明、懂礼貌、守礼仪，营造良好\zd{社会风尚}。
+		
+		\noindent\textbf{具体：}\addansno 做文明有礼的人，要\zd{言谈文明，举止端庄}。
+		\addans 做文明有礼的人，要不断\zd{学习、观察、思考和践行}。
+	\end{qsbox}
+	\subsection{诚实守信}
+	\textbf{关于诚信的名言：}\zd{1. 君子一言，驷马难追} \zd{2. 言而有信，一诺千金。}
+	\begin{qsbox}[1]{诚实守信的内涵}
+		诚实守信就是\zd{言行一致、表里如一、信守承诺}。
+	\end{qsbox}
+	\begin{qsbox}[2]{为何要诚实守信/意义}
+		\addans 诚信
+		是中华民族的\zd{传统美德}，是社会\underline{各行各业}的共同\zd{道德要求}，
+		也是\zd{社会主义核心价值观}和公民\zd{基本道德规范}的重要内容。
+		\addans \textbf{对个人：}\zd{以诚信立身}。\textit{诚信是我们做人做事的基本准则，是
+			一种对他人和社会的责任，体现我们的内在修养与道德品
+			质。}
+		\addans \textbf{对社会：}诚信\zd{促进社会文明}。诚信是我国\zd{民法}的一项基本原则。诚信是\zd{企业}的\zd{无形资产}。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何做诚实守信的人}
+		\addans \zd{真诚}待人，积极\zd{履行}承诺。\textit{（增强诚信意识，不轻易许诺；承诺后要努力做到 ；未兑现承诺，要争取谅解）}
+		\addans 讲究\zd{策略}，注重\zd{方式方法}。\textit{（既尊重他人隐私，又遵循道德原则和法律要求，恪守诚信要求）}
+		\addans \zd{遵纪守法}，珍惜诚信记录。\textit{（守信者处处受益，失信者处处受限）}
+	\end{qsbox}
+	\subsection{友善待人}
+	\begin{qsbox}[1]{友善待人的含义}
+		友善就是待人\zd{热情友好}，与人为\zd{善}。
+	\end{qsbox}
+	\begin{qsbox}[2]{为何要友善待人}
+		\addans 友善是\zd{社会主义核心价值观}的要求，是中华民族的\zd{传统美德}。
+		\addans 在社会生活中，友善能传递\zd{温情、爱心}，加深社会成员之间的\zd{信任}，营造互信互助的\zd{社会风气}，促进社会\zd{和谐}。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何友善待人}
+		\addans \zd{宽容}他人。\textit{（宽容是有\zd{原则}的，在涉及道德底线与法律等原则问题上，我们应\zd{不让步、不迁就}。）}
+		\addans \zd{换位}思考。\textit{（“己所不欲，勿施于人”）}
+		\addans \zd{助人为}\zd{乐}。\textit{（“赠人玫瑰，手有余香。”）}
+	\end{qsbox}
+	\immediate\closeout\qss
+	%	\definecolor{Red}{rgb}{1,0,0}
+	\footnote{\textbf{斜体}内容\textbf{做了解}即可。}
+\end{document}

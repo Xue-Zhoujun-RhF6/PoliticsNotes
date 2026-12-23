@@ -1,0 +1,280 @@
+\documentclass[10pt, a4paper, twoside]{ctexart}
+\usepackage[left=15mm,right=38mm,top=15mm,bottom=15mm]{geometry}
+%\usepackage[left=15mm,right=15mm,top=20mm,bottom=15mm]{geometry}
+\usepackage{multicol}
+\setlength{\multicolsep}{0pt}
+\usepackage{tikz}
+
+\usepackage{setspace}
+\setstretch{1}
+
+% 圈内字符
+\newcommand{\circled}[1]{%
+	\tikz[baseline=(char.base)]{
+		\node[shape=circle, draw, inner sep=1pt, thick] (char) {#1};
+	}%
+}
+% 字体
+\usepackage{fontspec}
+%% 思源宋体
+\setCJKmainfont{Source Han Serif CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Heavy,
+ItalicFont     = 江城斜宋体 500W, 
+BoldItalicFont = 江城斜宋体 900W    
+]
+%% 思源黑体
+\setCJKsansfont{Source Han Sans CN}[ 
+UprightFont    = * Medium,
+BoldFont       = * Bold,
+ItalicFont     = 江城斜黑体 500W,   
+BoldItalicFont = 江城斜黑体 700W      
+]
+%% Other
+\setCJKmonofont{SimSun}[ 
+UprightFont    = *,
+BoldFont       = LiSu ,
+ItalicFont     = KaiTi,
+BoldItalicFont = FangSong   
+]
+
+%
+% 线
+\usepackage{ifoddpage, eso-pic}
+\newcommand{\AddMarginparLines}{%
+	\checkoddpage
+	\begin{tikzpicture}[overlay, remember picture]
+		\ifoddpage
+		% 奇数页：线在右侧（正文右侧与页边之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.north east) --
+		([xshift=-\marginparsep-\marginparwidth-5pt]current page.south east);
+		\else
+		% 偶数页：线在左侧（页边与正文左侧之间）
+		\draw[gray!30, line width=1pt]
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.north west) --
+		([xshift=\marginparsep+\marginparwidth+5pt]current page.south west);
+		\fi
+	\end{tikzpicture}%
+}
+\AddToShipoutPictureBG{\AddMarginparLines}
+
+% 问题环境
+\usepackage{framed}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{etoolbox} % 实用工具，如判断相等
+\usepackage{enumitem}
+\newcounter{anscounter} % 第几个回答
+\newcounter{ques}[section] % 第几个问题
+\newcommand{\question}[2][问题]{
+	\stepcounter{ques}
+	%	\colorbox{gray!20}
+	{
+		{\sffamily\textbf{#1\thesection.\theques：#2}}
+		\immediate\write\qss{#1\thesection.\theques：\unexpanded{\textit{\ttfamily#2}}\\}
+	}
+	%	\marginpar{\textbf{\theques.}#2}
+	%	\immediate\write\qss{}
+}
+\setlength\marginparwidth{2.7cm}
+\setlength\marginparsep{0.5cm}
+\newcommand{\questionby}[2][问题]{%
+	\marginpar{%
+		\vspace{-3em}\footnotesize\raggedright
+		\textbf{\thesection.\theques.}#2
+	}
+}
+\newenvironment{qsbox}[2][2]{ % 默认参数是栏数
+	\def\qsboxcols{#1}
+	\def\qsboxname{#2}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		roundcorner=5pt,
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt,
+		]
+		\question{#2}
+		\ifnumequal{#1}{1}{
+			
+		}{ %%% #1
+			\vspace{-\baselineskip} % 防止多空
+			\vspace{5pt}
+			\setlength{\columnseprule}{0.7pt}
+			\begin{multicols}{#1}
+			}
+			%			\small
+		}{
+			\ifnumequal{\qsboxcols}{1}{}{\end{multicols}} %%% \qsbox@cols
+	\end{mdframed}
+%	\hspace{-2em}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+	\questionby{\qsboxname}
+	%	\vspace{1pt}
+}
+\newenvironment{view}[2][观点]{ % 默认参数是栏数
+	\def\qsbox@cols{#1}
+	\setcounter{anscounter}{0} % 每次进入环境重置编号
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=6pt,
+		innerrightmargin=6pt,
+		innertopmargin=4pt,
+		innerbottommargin=4pt
+		]
+		%		\small
+		\question[#1]{#2}
+	}{
+	\end{mdframed}
+	\vspace{-\baselineskip}
+	\vspace{-3pt}
+}
+\newcommand{\addans}{
+	\stepcounter{anscounter}
+	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\addansno}{
+	\stepcounter{anscounter}
+%	\par
+	\noindent\textbf{\circled{\theanscounter}}\enspace\ignorespaces
+}
+\newcommand{\zd}[1]{{\sffamily{#1}}}
+% 页面格式
+\usepackage[]{fancyhdr}
+\newcommand{\currentpart}{} % 初始化
+\renewcommand{\partmark}[1]{\renewcommand{\currentpart}{#1}}
+\makeatletter
+\def\CTEX@partname{第\zhnum{part}单元}
+\makeatother
+\newcommand{\week}{0} % 周数
+\newcommand\changefmt{
+	\pagestyle{fancy}
+	\fancyhf{} % 清空所有 header 和 footer
+	\renewcommand{\headrulewidth}{1pt}
+	\renewcommand{\footrulewidth}{1pt}
+	\fancyfoot[LE]{第\thepage 页}   % Left footer
+	\fancyfoot[RE]{第\zhnum{part}单元 \currentpart~~~~~\leftmark}   % Right footer
+	\fancyfoot[LO]{ \leftmark~~~~~第\zhnum{part}单元 \currentpart}   % Left footer
+	\fancyfoot[RO]{第\thepage 页}   % Right footer
+	\fancyhead[LE]{江苏省南菁高级中学实验学校}   % Left footer
+	\fancyhead[RE]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Right footer
+	\fancyhead[LO]{八上政治笔记（\today 编辑，W\week 课程内容）}   % Left footer
+	\fancyhead[RO]{2025级初二13班~~姓名：\underline{~~~~~~~~~~~~~~~~~~}}   % Right footer
+}
+
+% 问题文件（类似于aux）
+\newwrite\qss
+\usepackage{currfile}
+\makeatletter
+\newcommand{\sectionques}[1]{%
+	\section{#1}
+	\edef\quesfilename{\currfilebase\arabic{section}sec.ques}
+	\begin{mdframed}[
+		linewidth=1pt,
+		innerleftmargin=10pt,
+		innerrightmargin=10pt,
+		innertopmargin=6pt,
+		innerbottommargin=6pt
+		]
+		\centerline{\large \bf 问题列表}
+		\vspace{-5pt}
+		\begin{multicols}{2}
+			\small\IfFileExists{\quesfilename}{\input{\quesfilename}}{（暂未生成问题）}
+		\end{multicols}
+	\end{mdframed}
+	\immediate\openout\qss=\quesfilename
+}
+\makeatother
+
+% 章节格式
+\setcounter{secnumdepth}{5}
+
+% 标题
+\newcommand{\ztitle}[1]{{\huge\centerline{政治笔记八上Week\week{\footnote{#1}}}}}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\xeCJKsetup{CJKmath=true} 
+\usepackage{mathtools}
+\usepackage{titlesec}
+\begin{document}
+	\renewcommand{\week}{$2$}
+	\changefmt
+	%	\ztitle{这个脚注好可爱啊！}
+%	\vspace*{-2em}
+	\setcounter{part}{0}
+	\part{走进社会生活}
+	\setcounter{section}{0}
+	\section{丰富的社会生活}
+	\subsection{认识社会生活}
+	\begin{qsbox}[1]{社会生活的方式}
+		\addansno 走进农村 \addansno  来到工厂 \addansno 步入商场 \addansno 参观博物馆 \addansno 观看升旗仪式
+		（了解）
+	\end{qsbox}
+	\begin{qsbox}[3]{社会活动的分类}
+		\addans \zd{物质}生产活动
+		\addans 社会\zd{政治}活动
+		\addans \zd{精神}生产活动
+	\end{qsbox}
+	\begin{qsbox}[3]{社会生活的特点}
+		\addans \zd{丰富多彩}
+		\addans \zd{不断变化发展}
+		\addans \zd{具有公共性}
+	\end{qsbox}
+	\begin{qsbox}[1]{青少年如何积极面对社会生活？}
+		面对丰富多彩、日新月异的社会生活，青少年要\zd{热爱}生活，积极\zd{融入}社会，将\zd{个人发展与社会进步}紧密结合起来，\zd{共创共享}美好生活。
+	\end{qsbox}
+	
+	
+	\subsection{我们都是社会的一员}
+	\begin{qsbox}[2]{个人与社会的关系}
+		\addans 人是\zd{社会}的人。我们都是社会的一员，每个人在社会中都有其相应的位置。
+		\addans 人的身份是在\zd{社会关系}中确定的。在不同的社会关系下，我们具有不同的身份。
+		\addans 社会为人的\zd{生存和发展}提供必要条件。每个人都从社会中获得物质支持和精神滋养。
+		\addans 社会的发展离不开\zd{每个人}的努力。任何一个社会的存在和发展，都是人们共同努力的结果。
+	\end{qsbox}
+	\begin{qsbox}[3]{几种主要的社会关系}
+		\addans \zd{血缘}关系
+		\addans \zd{地缘}关系
+		\addans \zd{业缘}关系
+	\end{qsbox}
+	\setcounter{section}{1}
+	\section{在社会中健康成长}
+	\subsection{人的社会化}
+	\begin{qsbox}[1]{什么是人的社会化}
+		一个人从最初的\zd{自然的生物个体}转化为\zd{社会人}的过程。
+	\end{qsbox}
+	\begin{qsbox}[2]{为什么说我们的成长是不断社会化的过程}
+		\addans \zd{父母的抚育、老师的教诲、同伴的帮助和社会的关爱}等，为我们的成长提供了必要的支持。
+		\addans 在社会生活中，我们\zd{学习知识，提升能力，锤炼品格}，逐步\zd{成长}为合格的\zd{社会成员}。
+	\end{qsbox}
+	\begin{qsbox}[2]{社会对我们的意义/人的社会化的体现}
+		\addans 在社会生活中，我们学习\zd{生活技能}；
+		\addansno \zd{行为规范}；
+		\addansno \zd{扮演社会角色}；
+		\addans 社会化伴随我们的\zd{一生}。我们要通过\zd{持续不断}的学习，促进自我\zd{发展}，创造更加\zd{美好的未来}。
+	\end{qsbox}
+	\subsection{养成亲社会行为}
+	\begin{qsbox}[2]{亲社会行为的含义与表现}
+		\addans 含义：人在\zd{社会化过程}中形成的，符合社会\zd{道德要求}、有益于\zd{他人和社会}的行为。
+		\addans 表现：谦让、分享、合作、帮助他人、关心社会发展等。
+	\end{qsbox}
+	\begin{qsbox}[2]{为什么需要养成亲社会行为}
+		\addans \zd{青少年阶段}是人的社会化的重要时期，我们\zd{应该}养成亲社会行为。
+		\addans 亲社会行为促进\zd{个人成长和社会进步}。
+		\addans	亲社会行为有利于我们养成良好的\zd{行为习惯}，形成正确的\zd{价值观}，获得\zd{他人和社会}的接纳与认可。
+		\addans 能够为\zd{他人}带来温暖，使\zd{人际关系}更加融洽，为\zd{社会}增添\zd{正能量}。
+	\end{qsbox}
+	\begin{qsbox}[2]{如何养成亲社会行为}
+		\addans 亲社会行为在\zd{人际交往}和\zd{社会实践}中养成。
+		\addans 主动\zd{了解}社会，\zd{关注}社会变化发展。
+		\addans 了解\zd{风俗习惯}，遵守\zd{社会公德}，积极\zd{融入}社会生活。
+		\addans 热心帮助\zd{他人}，积极\zd{投身}于社会\zd{实践}，以\zd{聪明才智}贡献\zd{国家}，以\zd{开拓进取}服务\zd{社会}。
+	\end{qsbox}
+	\immediate\closeout\qss
+\end{document}
+
